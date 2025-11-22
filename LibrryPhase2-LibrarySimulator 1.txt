@@ -1,0 +1,194 @@
+// Group Members:
+// - Rayan Al-Aboud    ID: 445103059
+// - Abdullah Al-Shiha ID: 446105499
+// - Ibrahim Al-Sulaim ID: 446101343
+// - Khalid Al-Shahri  ID: 445102288
+// GitHub: https://github.com/Nikola9453/LibraryPhase2.git
+
+import java.util.Scanner;
+
+public class LibrarySimulator {
+
+    static Member account1 = new Member(1001, "Ahmed", 0);
+    static Member account2 = new Member(1002, "Sara", 0);
+    static Member account3 = new Member(1003, "Nasser", 0);
+
+    static final String ADMIN_PASSWORD = "1234";
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        boolean running = true;
+
+        System.out.println("========================================");
+        System.out.println(" Welcome to the Library Simulation System");
+        System.out.println("           (OOP - Phase #2)             ");
+        System.out.println("========================================");
+
+        while (running) {
+            System.out.println("\nMain Menu - Select an option:");
+            System.out.println("1. Login as User (select account)");
+            System.out.println("2. Login as Administrator");
+            System.out.println("3. Exit");
+            System.out.print("Enter your choice (1-3): ");
+            String mainChoice = sc.nextLine().trim();
+
+            switch (mainChoice) {
+                case "1":
+                    userSelectionMenu(sc);
+                    break;
+                case "2":
+                    System.out.print("Enter admin password: ");
+                    String password = sc.nextLine().trim();
+                    if (password.equals(ADMIN_PASSWORD)) {
+                        adminMenu(sc);
+                    } else {
+                        System.out.println("Incorrect password. Returning to main menu...");
+                    }
+                    break;
+                case "3":
+                    System.out.println("Exiting program. Goodbye!");
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please enter 1, 2 or 3.");
+            }
+        }
+
+        sc.close();
+    }
+
+    static void userSelectionMenu(Scanner sc) {
+        while (true) {
+            System.out.println("\nSelect an account to login (or 0 to return to Main Menu):");
+            System.out.printf("1. ID: %d \tName: %s\n", account1.getId(), account1.getName());
+            System.out.printf("2. ID: %d \tName: %s\n", account2.getId(), account2.getName());
+            System.out.printf("3. ID: %d \tName: %s\n", account3.getId(), account3.getName());
+            System.out.print("Choice (0-3): ");
+            String c = sc.nextLine().trim();
+
+            if (c.equals("0")) return;
+            else if (c.equals("1")) { userOperations(sc, account1); return; }
+            else if (c.equals("2")) { userOperations(sc, account2); return; }
+            else if (c.equals("3")) { userOperations(sc, account3); return; }
+            else System.out.println("Invalid input. Choose 0,1,2 or 3.");
+        }
+    }
+
+    static void userOperations(Scanner sc, Member m) {
+        int sessionBorrowed = 0;
+        int sessionReturned = 0;
+        double sessionFees = 0.0;
+
+        boolean inSession = true;
+
+        while (inSession) {
+            int currentBorrowed = m.getBorrowedCount();
+            System.out.println("\n----------------------------------------");
+            System.out.println("User Menu - Account: " + m.getName() + " (ID: " + m.getId() + ")");
+            System.out.println("----------------------------------------");
+            System.out.println("1. View Borrowed Books Count");
+            System.out.println("2. Borrow Book");
+            System.out.println("3. Return Book");
+            System.out.println("4. View Session Summary");
+            System.out.println("5. Reset Session Statistics");
+            System.out.println("6. Exit to Main Menu (logout)");
+            System.out.print("Enter your choice (1-6): ");
+            String choice = sc.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    m.viewBorrowedCount();
+                    break;
+
+                case "2":
+                    if (!m.canBorrow()) {
+                        System.out.println("Error: Cannot borrow more than 5 books.");
+                    } else {
+                        if (m.borrowOne()) {
+                            sessionBorrowed++;
+                            sessionFees += 0.50;
+                        }
+                        System.out.println("Now borrowed: " + m.getBorrowedCount());
+                    }
+                    break;
+
+                case "3":
+                    if (!m.canReturn()) {
+                        System.out.println("Error: You have no borrowed books to return.");
+                    } else {
+                        if (m.returnOne()) sessionReturned++;
+                        System.out.println("Now borrowed: " + m.getBorrowedCount());
+                    }
+                    break;
+
+                case "4":
+                    System.out.println("\n--- Session Summary ---");
+                    System.out.println("Number of books borrowed this session: " + sessionBorrowed);
+                    System.out.println("Number of books returned this session: " + sessionReturned);
+                    System.out.printf("Total fees incurred this session: %.2f credits\n", sessionFees);
+                    break;
+
+                case "5":
+                    m.reset();
+                    sessionBorrowed = 0;
+                    sessionReturned = 0;
+                    sessionFees = 0.0;
+                    System.out.println("Session statistics reset for this member.");
+                    break;
+
+                case "6":
+                    System.out.println("Ending session and returning to Main Menu...");
+                    inSession = false;
+                    break;
+
+                default:
+                    System.out.println("Invalid choice. Please enter 1–6.");
+            }
+        }
+    }
+
+    static void adminMenu(Scanner sc) {
+        boolean inAdmin = true;
+
+        while (inAdmin) {
+            System.out.println("\n--- Administrator Menu ---");
+            System.out.println("1. View Total Revenue");
+            System.out.println("2. Most Frequent Operation (borrow or return)");
+            System.out.println("3. View Global Operation Totals");
+            System.out.println("4. Exit to Main Menu");
+            System.out.print("Enter your choice (1-4): ");
+            String choice = sc.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    System.out.printf("Total revenue: %.2f credits\n", Member.TotalRevenue);
+                    break;
+
+                case "2":
+                    if (Member.TotalBorrows > Member.TotalReturns)
+                        System.out.println("Most frequent operation: Borrow");
+                    else if (Member.TotalReturns > Member.TotalBorrows)
+                        System.out.println("Most frequent operation: Return");
+                    else
+                        System.out.println("Tie between borrow and return.");
+                    break;
+
+                case "3":
+                    System.out.println("Global operation totals:");
+                    System.out.println("Total views: " + Member.TotalViewBorrowed);
+                    System.out.println("Total borrows: " + Member.TotalBorrows);
+                    System.out.println("Total returns: " + Member.TotalReturns);
+                    System.out.printf("Total revenue: %.2f credits\n", Member.TotalRevenue);
+                    break;
+
+                case "4":
+                    System.out.println("Exiting admin menu...");
+                    inAdmin = false;
+                    break;
+
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
+    }
+}

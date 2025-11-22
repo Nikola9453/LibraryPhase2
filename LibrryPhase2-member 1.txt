@@ -1,0 +1,108 @@
+// Group Members:
+// - Rayan Al-Aboud    ID: 445103059
+// - Abdullah Al-Shiha ID: 446105499
+// - Ibrahim Al-Sulaim ID: 446101343
+// - Khalid Al-Shahri  ID: 445102288
+// GitHub: https://github.com/Nikola9453/LibraryPhase2.git
+
+public class Member {
+
+    private int id;
+    private String name;
+    private int borrowedCount;
+
+    private int numViewBorrowed;
+    private int numBorrows;
+    private int numReturns;
+    private double sessionFees;
+
+    // Static totals across all members (per Phase#2 spec)
+    public static double TotalRevenue = 0.0;
+    public static int TotalViewBorrowed = 0;
+    public static int TotalBorrows = 0;
+    public static int TotalReturns = 0;
+
+    // Constructor
+    public Member(int id, String name, int borrowedCount) {
+        this.id = id;
+        this.name = name;
+        this.borrowedCount = borrowedCount;
+        this.numViewBorrowed = 0;
+        this.numBorrows = 0;
+        this.numReturns = 0;
+        this.sessionFees = 0.0;
+    }
+
+    // Check if member can borrow (max 5)
+    public boolean canBorrow() {
+        return this.borrowedCount < 5;
+    }
+
+    // Check if member can return (has at least 1)
+    public boolean canReturn() {
+        return this.borrowedCount > 0;
+    }
+
+    // Prints current borrowed count and updates counters
+    public void viewBorrowedCount() {
+        System.out.println("Member: " + this.name + " (ID: " + this.id + ") - Currently borrowed: " + this.borrowedCount);
+        this.numViewBorrowed++;
+        TotalViewBorrowed++;
+    }
+
+    // Borrow one book: charge 0.50, update counters and totals
+    public boolean borrowOne() {
+        if (!canBorrow()) {
+            System.out.println("You cannot borrow more than 5 books.");
+            return false;
+        }
+        this.borrowedCount++;
+        this.numBorrows++;
+        TotalBorrows++;
+        this.sessionFees += 0.50;
+        TotalRevenue += 0.50;
+        System.out.println("Borrow successful. Fee charged: 0.50 credits.");
+        return true;
+    }
+
+    // Return one book: no fee, update counters
+    public boolean returnOne() {
+        if (!canReturn()) {
+            System.out.println("You have no borrowed books to return.");
+            return false;
+        }
+        this.borrowedCount--;
+        this.numReturns++;
+        TotalReturns++;
+        System.out.println("Return successful. No fee charged.");
+        return true;
+    }
+
+    // Display this member's session statistics
+    public void displayStatistics() {
+        System.out.println("---- Session Statistics for Member ID: " + this.id + " ----");
+        System.out.println("Name: " + this.name);
+        System.out.println("Books currently borrowed: " + this.borrowedCount);
+        System.out.println("Times viewed borrowed count (this session): " + this.numViewBorrowed);
+        System.out.println("Number of borrows (this session): " + this.numBorrows);
+        System.out.println("Number of returns (this session): " + this.numReturns);
+        System.out.printf("Session fees (this session): %.2f credits\n", this.sessionFees);
+        System.out.println("-----------------------------------------------------");
+    }
+
+    // Reset session-specific counters for this member
+    public void reset() {
+        this.numViewBorrowed = 0;
+        this.numBorrows = 0;
+        this.numReturns = 0;
+        this.sessionFees = 0.0;
+    }
+
+    // Getters (if needed)
+    public int getId() { return this.id; }
+    public String getName() { return this.name; }
+    public int getBorrowedCount() { return this.borrowedCount; }
+
+    // Setter for borrowedCount (used by simulator internals if needed)
+    public void setBorrowedCount(int newCount) { this.borrowedCount = newCount; }
+}
